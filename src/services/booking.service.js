@@ -87,6 +87,7 @@ module.exports = {
   BookingError,
 
   async createBooking(user, input, idempotencyKey) {
+    console.log('user->', user);
     if (user.role !== "client") {
       throw new BookingError(403, "Only clients can create bookings");
     }

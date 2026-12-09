@@ -68,4 +68,21 @@ module.exports = {
       summary,
     };
   },
+
+  async getArtist() {
+    let sql = `SELECT
+                b.artist_id,
+                  ROUND(AVG(r.score)) AS average_score
+                    FROM
+                      reviews r
+                          JOIN bookings b ON
+                                      b.id = r.booking_id
+                                        WHERE
+                                      r.created_at >= NOW() - INTERVAL 90 DAY
+                              GROUP BY
+                                b.artist_id
+                                LIMIT 10`;
+    const [rows] = await pool.execute(sql);
+    return rows;
+  },
 };

@@ -34,22 +34,31 @@ describe("Authentication middleware", function () {
     expect(response.body.error).toBe("Invalid or expired authentication token");
   });
 
-  it("accepts a valid token and attaches the user", async function () {
-    const token = jwt.sign(
-      { userId: 12, role: "artist" },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-    );
+  (it("rejects a token with missing userId or role", async function () {
+    const token = jwt.sign({}, process.env.JWT_SECRET, { expiresIn: "1h" });
     const response = await request(app)
       .get("/protected")
       .set("Authorization", "Bearer " + token);
 
-    expect(response.status).toBe(200);
-    expect(response.body.data.user).toEqual({
-      id: 12,
-      role: "artist",
-    });
-  });
+    expect(response.status).toBe(401);
+    expect(response.body.error).toBe("Invalid authentication token");
+  }),
+    it("accepts a valid token and attaches the user", async function () {
+      const token = jwt.sign(
+        { userId: 12, role: "artist" },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" },
+      );
+      const response = await request(app)
+        .get("/protected")
+        .set("Authorization", "Bearer " + token);
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.user).toEqual({
+        id: 12,
+        role: "artist",
+      });
+    }));
 
   it("rejects a token with an invalid role", async function () {
     const token = jwt.sign(
